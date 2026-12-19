@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(u) { return signedIn() && request.auth.uid == u; }
+    function areBuddies(u) { return signedIn() && exists(/databases/$(database)/documents/users/$(u)/buddies/$(request.auth.uid)); }
+
+    // A profile (name, home city, own invite code): readable by the person and their buddies.
+    // Someone opening an invite reads only the invite document, never the profile.
+    match /users/{u} {
+      allow get: if isMe(u) || areBuddies(u);
+      allow list: if false;
+      allow create, update: if isMe(u)
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80;
+      allow delete: if isMe(u);
+
+      // Places and notes: only the owner writes; the owner and their buddies read.
+      match /places/{p} {
+        allow read: if isMe(u) || areBuddies(u);
+        allow create, update: if isMe(u)
+          && request.resource.data.name is string && request.resource.data.name.size() <= 200
+          && request.resource.data.note is string && request.resource.data.note.size() <= 500;
+        allow delete: if isMe(u);
+      }
+
+      // Buddy links are stored on both sides.
+      // I can add a link on my side, or on the inviter's side if I hold the inviter's invite code.
+      match /buddies/{b} {
+        allow read: if isMe(u);
+        allow create: if signedIn() && u != b && (
+          (isMe(u) && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.from == b) ||
+          (request.auth.uid == b && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.from == u)
+        );
+        allow update: if false;
+        allow delete: if isMe(u) || (signedIn() && request.auth.uid == b);
+      }
+    }
+
+    // Invite codes: anyone signed in can open one by its code (not list them). Only the owner creates or changes theirs.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid;
+      allow update: if signedIn() && resource.data.from == request.auth.uid && request.resource.data.from == request.auth.uid;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+  }
+}

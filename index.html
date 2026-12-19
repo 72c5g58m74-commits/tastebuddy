@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TasteBuddy</title>
+<meta name="description" content="Share your favourite places to eat with friends whose taste you trust.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TasteBuddy">
+<meta name="theme-color" content="#7b1e2e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="trial.css">
+<script type="importmap">
+{"imports":{
+ "firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+ "firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+ "firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+}}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <section class="side">
+    <h1>TasteBuddy</h1>
+    <p>Find good places to eat through friends whose taste you trust.</p>
+    <p class="small">Trial version. Works best on your phone: open this page in Safari, tap Share, then "Add to Home Screen".</p>
+  </section>
+  <div class="phone" id="phone">
+    <header class="top"><span id="left"></span><div class="mark">tastebuddy</div><button class="ib i" id="info" aria-label="About the app">i</button></header>
+    <main class="body" id="body"><div class="empty">Loading…</div></main>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

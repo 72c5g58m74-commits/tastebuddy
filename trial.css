@@ -1,0 +1,18 @@
+/* trial overrides: full screen on phones, no prototype strip */
+@media(max-width:860px){
+ .side{display:none}
+ .phone{height:100dvh;min-height:0;border-radius:0}
+ .top{padding-top:calc(10px + env(safe-area-inset-top))}
+ .tabs{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+.auth{padding:40px 22px;display:grid;gap:14px}
+.auth h2{margin:0;font-size:30px;line-height:1.1}
+.auth p{margin:0;color:var(--mute)}
+.auth input{border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:17px;background:var(--ph);width:100%}
+.auth .btn{justify-content:center}
+.who .acts{margin-top:10px}
+.danger{color:#c0392b!important;border-color:#f0c9c5!important}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--wine);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.osm{font-size:11px;color:var(--mute);padding:4px 12px;background:var(--ph);text-align:right}
+.osm a{color:inherit}
