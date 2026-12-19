@@ -60,6 +60,8 @@ async function searchPlaces(q, city) {
     .filter(p => p.name && near(p, city) && p.cat !== 'City').sort((a, b) => b.food - a.food).slice(0, 7);
 }
 
+// only your best: a list holds at most this many places
+const LIMIT = 50;
 // ---------- state ----------
 let uid = null, me = null;
 const mine = new Map();          // placeId -> place
@@ -197,17 +199,18 @@ const V = {
     const lv = store.get('tb-lview') === 'city' ? 'city' : 'abc', home = me?.home?.name || '';
     const ps = [...mine.entries()];
     const head = `<div class="bar"><div class="seg" role="group" aria-label="View">${[['abc', 'A\u2013Z'], ['city', 'City']].map(([k, l]) => `<button class="${lv === k ? 'on' : ''}" data-a="lview" data-k="${k}" style="min-width:76px;justify-content:center">${l}</button>`).join('')}</div><button class="plus" data-a="go" data-k="add" aria-label="Add a place">+</button></div>`;
-    if (!ps.length) return head + '<div class="empty">Your list is empty. Tap + to add your first place.</div>';
+    const meter = `<div class="meter"><span>${ps.length} of ${LIMIT} places</span><i><b style="width:${Math.min(100, ps.length / LIMIT * 100)}%"></b></i></div>`;
+    if (!ps.length) return head + meter + '<div class="empty">Your list is empty. Tap + to add your first place. Only your best: there is room for ' + LIMIT + '.</div>';
     if (lv === 'city') {
       const cs = {}; for (const [, p] of ps) cs[p.city] = (cs[p.city] || 0) + 1;
       const names = Object.keys(cs).sort((a, b) => (norm(b) === norm(home)) - (norm(a) === norm(home)) || a.localeCompare(b));
-      return head + `<div class="sec">My list \u00B7 ${names.length} cities</div><div class="list">${names.map(c => `<button class="row" data-a="mycity" data-k="${esc(c)}"><span class="t"><b>${esc(c)}${norm(c) === norm(home) ? ' <span class="home">Home</span>' : ''}</b></span><span class="cnt">${cs[c]}</span><span class="chev">\u203A</span></button>`).join('')}</div>`;
+      return head + meter + `<div class="sec">${names.length} cities</div><div class="list">${names.map(c => `<button class="row" data-a="mycity" data-k="${esc(c)}"><span class="t"><b>${esc(c)}${norm(c) === norm(home) ? ' <span class="home">Home</span>' : ''}</b></span><span class="cnt">${cs[c]}</span><span class="chev">\u203A</span></button>`).join('')}</div>`;
     }
-    ps.sort((a, b) => norm(a[1].name).localeCompare(norm(b[1].name)));
+    ps.sort((a, b) => norm(a[1].name).localeCompare(norm(b[1].name), undefined, { numeric: true }));
     const L = p => { const c = norm(p.name)[0]?.toUpperCase() || '#'; return /[A-Z]/.test(c) ? c : '#' };
     const groups = {}; for (const e of ps) (groups[L(e[1])] ??= []).push(e);
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
-    return head + `<div class="abcwrap"><div class="list">${Object.keys(groups).map(l => `<div class="lh" id="lh-${l === '#' ? 'num' : l}">${l}</div>` + groups[l].map(([id, p]) => `<div class="swr"><button class="bin" data-a="del" data-k="${esc(id)}" aria-label="Delete ${esc(p.name)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></button><button class="row" data-a="place" data-k="${esc(keyOf(p))}"><span class="t"><b>${esc(p.name)}</b><p>${esc(p.city)} \u00B7 ${esc(p.note)}</p></span><span class="chev">\u203A</span></button></div>`).join('')).join('')}</div>
+    return head + meter + `<div class="abcwrap"><div class="list">${Object.keys(groups).map(l => `<div class="lh" id="lh-${l === '#' ? 'num' : l}">${l}</div>` + groups[l].map(([id, p]) => `<div class="swr"><button class="bin" data-a="del" data-k="${esc(id)}" aria-label="Delete ${esc(p.name)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></button><button class="row" data-a="place" data-k="${esc(keyOf(p))}"><span class="t"><b>${esc(p.name)}</b><p>${esc(p.city)} \u00B7 ${esc(p.note)}</p></span><span class="chev">\u203A</span></button></div>`).join('')).join('')}</div>
     <div class="idx" id="idx" aria-label="Jump to letter">${letters.map(l => `<span data-l="${l}" class="${groups[l] ? '' : 'off'}">${l}</span>`).join('')}</div></div>
     <p class="small" style="color:var(--mute);text-align:center;padding:10px">Swipe a place left to delete it</p>`;
   },
@@ -404,6 +407,7 @@ function bindAdd() {
     const data = picked && confirmed ? { name: picked.name, city: picked.city || cityName, country: picked.country || city?.country || '', addr: picked.addr || '', osm: picked.osm, lat: picked.lat, lon: picked.lon }
       : { name, city: cityName, country: city?.country || '', addr: '', osm: null, lat: city?.lat ?? null, lon: city?.lon ?? null };
     const myId = myKeyed().get(keyOf(data));
+    if (!myId && mine.size >= LIMIT) { listFull(); return }
     const btn = $('a-go'); btn.disabled = true;
     try {
       if (myId) await updateDoc(doc(db, 'users', uid, 'places', myId), { note, updatedAt: serverTimestamp() });
@@ -441,6 +445,9 @@ function bindList() {
   const up = () => { down = false; for (const x of idx.children) x.classList.remove('hit2') }; idx.addEventListener('pointerup', up); idx.addEventListener('pointercancel', up);
 }
 
+function listFull() {
+  openSheet(`<h3>Your list is full</h3><p style="margin:0;color:var(--mute)">TasteBuddy keeps only your ${LIMIT} best places. To add a new one, remove a place you\u2019d no longer send a friend to.</p><div class="acts"><button class="btn" data-a="close">OK</button><button class="btn p" data-a="tab" data-k="list">Go to my list</button></div>`);
+}
 // ---------- actions ----------
 const inviteUrl = () => location.origin + location.pathname + '?invite=' + encodeURIComponent(me?.invite || '');
 const inviteText = () => `${firstName(me?.name)} invited you to TasteBuddy, where friends share their favourite places to eat: ${inviteUrl()}`;
@@ -450,7 +457,7 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a, k = el.dataset.k;
   const A = {
     back() { stack.pop(); if (!stack.length) stack = [{ v: ROOT[tab] }]; render() },
-    go() { go({ v: k }) },
+    go() { if (k === 'add' && mine.size >= LIMIT) return listFull(); go({ v: k }) },
     'go-signin'() { view({ v: 'signin' }) },
     tab() { tab = k; stack = [{ v: ROOT[k] }]; closeSheet(); render() },
     city() { go({ v: 'city', city: k }) },
@@ -464,6 +471,7 @@ document.addEventListener('click', async e => {
       toast('Deleted ' + p.name, () => setDoc(doc(db, 'users', uid, 'places', k), p));
     },
     addmine() {
+      if (mine.size >= LIMIT) return listFull();
       const p = allPlaces().get(k);
       openSheet(`<h3>Add ${esc(p.name)} to your list</h3><textarea id="mine" maxlength="500" placeholder="\u2022 What to eat?&#10;\u2022 When to go?"></textarea><div class="acts"><button class="btn" data-a="close">Cancel</button><button class="btn p" data-a="savemine" data-k="${esc(k)}">Save</button></div>`); $('mine').focus();
     },
