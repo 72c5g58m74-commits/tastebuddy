@@ -104,7 +104,7 @@ function startData() {
     rerender();
   });
 }
-let rr; function rerender() { clearTimeout(rr); rr = setTimeout(() => { const v = stack[stack.length - 1]?.v; if (['add', 'welcome', 'settings', 'invite', 'signin', 'sent', 'confirmEmail'].includes(v)) return; if (!document.querySelector('.body input:focus,.body textarea:focus,.sheet')) render(true) }, 60) }
+let rr; function rerender() { clearTimeout(rr); rr = setTimeout(() => { const v = stack[stack.length - 1]?.v; if (['add', 'welcome', 'settings', 'invite', 'signin', 'sent', 'confirmEmail'].includes(v)) return; if (stack[stack.length - 1]?.edit) return; if (!document.querySelector('.body input:focus,.body textarea:focus,.sheet')) render(true) }, 60) }
 
 // ---------- auth ----------
 async function finishLinkSignIn() {
@@ -158,15 +158,23 @@ const V = {
     return `<div class="city" style="padding-top:18px"><h2>${esc(city.toLowerCase())}</h2><div>${ps.length} place${ps.length === 1 ? '' : 's'}</div></div>
     ${ps.length ? `<div class="lh" style="padding:6px 16px">From your buddies \u00B7 ${ps.length}</div><div class="list">${ps.sort(srt).map(row).join('')}</div>` : `<div class="empty">None of your buddies has a place in ${esc(city)} yet.</div>`}`;
   },
-  place({ key }) {
+  place({ key, edit }) {
     const p = allPlaces().get(key); if (!p) return '<div class="empty">This place is no longer on anyone\u2019s list.</div>';
-    const mineId = myKeyed().get(key);
+    const mineId = myKeyed().get(key); const m = mineId && mine.get(mineId);
     const q = encodeURIComponent([p.name, p.addr, p.city].filter(Boolean).join(' '));
-    const recs = [...p.recs].sort((a, b) => (a.uid === uid) - (b.uid === uid));
+    const others = p.recs.filter(r => r.uid !== uid);
+    const own = !m ? '' : edit
+      ? `<form class="f rev" id="ef" style="padding:14px 16px"><b>Edit your entry</b>
+         <label>Name<input id="e-name" value="${esc(m.name)}" maxlength="200" required></label>
+         <label>Why do you love it<textarea id="e-note" maxlength="500" required style="min-height:160px">${esc(m.note)}</textarea></label>
+         <div class="err" id="e-err"></div>
+         <div class="two"><button type="button" class="btn" data-a="canceledit">Cancel</button><button class="btn p">Save changes</button></div>
+         <button type="button" class="btn danger" data-a="delhere" data-k="${esc(mineId)}" style="justify-content:center">Remove from my list</button></form>`
+      : `<div class="rev"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>You</b><button class="btn" data-a="startedit" style="min-height:36px;padding:4px 14px">Edit</button></div><p>${esc(m.note)}</p></div>`;
     return `<div class="place" style="padding-top:18px"><div class="big">${PIN.replace(/22/g, '54')}</div><h2>${esc(p.name)}</h2><div style="color:var(--mute)">${esc([p.addr, p.city].filter(Boolean).join(', '))}</div>
     <div class="acts"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>
-    ${mineId ? `<button class="btn ok" data-a="editmine" data-k="${esc(mineId)}">\u2713 In your list</button>` : `<button class="btn p" data-a="addmine" data-k="${esc(key)}">+ Add to my list</button>`}</div></div>
-    <div class="list">${recs.map(r => `<div class="rev"><b>${esc(nameOf(r.uid))}</b><p>${esc(r.note)}</p>${r.uid === uid ? `<button class="lnk" data-a="tab" data-k="list">Your list (${mine.size})</button>` : `<button class="lnk" data-a="buddy" data-k="${esc(r.uid)}">${esc(firstName(nameOf(r.uid)))}\u2019s list (${bplaces.get(r.uid)?.size || 0})</button>`}</div>`).join('')}</div>`;
+    ${mineId ? `<button class="btn ok" data-a="startedit">\u2713 In your list</button>` : `<button class="btn p" data-a="addmine" data-k="${esc(key)}">+ Add to my list</button>`}</div></div>
+    <div class="list">${own}${others.map(r => `<div class="rev"><b>${esc(nameOf(r.uid))}</b><p>${esc(r.note)}</p><button class="lnk" data-a="buddy" data-k="${esc(r.uid)}">${esc(firstName(nameOf(r.uid)))}\u2019s list (${bplaces.get(r.uid)?.size || 0})</button></div>`).join('')}</div>`;
   },
   buddies() {
     const bs = [...buddies.entries()].sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
@@ -317,6 +325,13 @@ function bindView(cur) {
       const all = [...allPlaces().values()]; const c = all.find(p => norm(p.city).startsWith(v)); const p = all.find(p => norm(p.name).includes(v));
       if (c) go({ v: 'city', city: c.city }); else if (p) go({ v: 'place', key: p.key }); else go({ v: 'city', city: q.value.trim() }) });
   }
+  if (cur.v === 'place' && cur.edit && $('ef')) $('ef').addEventListener('submit', async e => {
+    e.preventDefault(); const id = myKeyed().get(cur.key); const name = $('e-name').value.trim(), note = $('e-note').value.trim();
+    if (!name || !note) { $('e-err').textContent = 'Name and description can’t be empty.'; return }
+    const old = mine.get(id); const upd = { note, updatedAt: serverTimestamp() }; if (name !== old.name) upd.name = name;
+    try { await updateDoc(doc(db, 'users', uid, 'places', id), upd); const nk = keyOf({ ...old, name }); stack[stack.length - 1] = { v: 'place', key: nk }; render(true); toast('Changes saved') }
+    catch (err) { $('e-err').textContent = 'Could not save: ' + err.message }
+  });
   if (cur.v === 'add') bindAdd();
   if (cur.v === 'list' && $('idx')) bindList();
   if (cur.v === 'settings') {
@@ -457,6 +472,9 @@ document.addEventListener('click', async e => {
       await setDoc(doc(db, 'users', uid, 'places', rid(12)), { name: p.name, city: p.city, country: p.country || '', addr: p.addr || '', osm: k.startsWith('osm:') ? k.slice(4) : null, lat: p.lat ?? null, lon: p.lon ?? null, note, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       closeSheet(); render(true); toast('Saved to your list');
     },
+    startedit() { stack[stack.length - 1].edit = true; render(true); $('e-note')?.focus() },
+    canceledit() { stack[stack.length - 1].edit = false; render(true) },
+    async delhere() { const p = mine.get(k); if (!p) return; await deleteDoc(doc(db, 'users', uid, 'places', k)); stack.pop(); if (!stack.length) stack = [{ v: ROOT[tab] }]; render(); toast('Removed ' + p.name, () => setDoc(doc(db, 'users', uid, 'places', k), p)) },
     editmine() {
       const p = mine.get(k);
       openSheet(`<h3>Your note on ${esc(p.name)}</h3><textarea id="mine" maxlength="500">${esc(p.note)}</textarea><div class="acts"><button class="btn danger" data-a="del" data-k="${esc(k)}">Remove</button><button class="btn" data-a="close">Cancel</button><button class="btn p" data-a="updmine" data-k="${esc(k)}">Save</button></div>`);
