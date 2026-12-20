@@ -254,7 +254,7 @@ const V = {
     return `<div class="pad info"><h2 style="margin:0 0 12px;font-size:26px">The basics of TasteBuddy</h2>
     <ol style="padding-left:22px;margin:0 0 18px;display:grid;gap:8px">${pts.map(p => `<li>${p}</li>`).join('')}</ol>
     <p>Do the current top three of the music charts match your favorite three songs? What about the movies? Or books? Do you enjoy showing up at a place in a city you\u2019re visiting only to find lots of random people who read the same review or saw the same list?</p>
-    <p>What you like and enjoy is not about what most people like, it\u2019s all about <em>context</em>. When you go to a city a friend of you lived in, do you ask the friend where to eat or do you start searching and then try to tell the difference between 4.3, 4.6 and 4.8 stars while counting the number of reviews?</p>
+    <p>What you like and enjoy is not about what most people like, it\u2019s all about <em>context</em>. When you go to a city a friend of yours lived in, do you ask the friend where to eat or do you start searching and then try to tell the difference between 4.3, 4.6 and 4.8 stars while counting the number of reviews?</p>
     <p>All you want is a recommendation you trust, one that is likely to match your taste. Where better to start than your friends, or maybe their friends? And if that doesn\u2019t work, what about someone you don\u2019t know, but happens to have chosen one of your places as one of their top 50 in the world? Surely, that\u2019s much better than 4.4 stars.</p>
     <p><b>Enjoy!</b></p></div>`;
   }
