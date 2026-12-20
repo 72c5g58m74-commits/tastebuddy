@@ -250,11 +250,10 @@ const V = {
     </div>`;
   },
   info() {
-    const pts = ['Your list of the places you\u2019d send a friend to. 50 at most, so only the best.', 'No stars, rankings, leaderboards, messages or notifications.', 'No access to your contacts, and only the bare minimum of data stored.', 'Only buddies you\u2019ve invited can see your name and your list.', 'No ads, no subscriptions, no plans to make money.'];
+    const pts = ['Treat it as your list of places you\u2019ve eaten at you don\u2019t want to forget.', 'No stars, rankings, leaderboards, messages or notifications.', 'No access to your contacts, and only the bare minimum of data stored.', 'Only buddies you\u2019ve invited can see your name and your list.', 'No ads, no subscriptions, no plans to make money.'];
     return `<div class="pad info"><h2 style="margin:0 0 12px;font-size:26px">The basics of TasteBuddy</h2>
     <ol style="padding-left:22px;margin:0 0 18px;display:grid;gap:8px">${pts.map(p => `<li>${p}</li>`).join('')}</ol>
-    <p>Why let 4.6 stars from strangers choose your dinner?</p>
-    <p>Taste is about context. When you visit a city a friend once lived in, you ask them where to eat. TasteBuddy makes that easy: start with your friends, then their friends. And an anonymous stranger who picked your favourite place as one of their 50 best in the world beats 4.4 stars any day. After all, the top of the music, movie or book charts doesn\u2019t match your favourites either.</p>
+    <p>Why let 4.6 stars from strangers choose your dinner? Taste is about context. When you visit a city a friend once lived in, you ask them where to eat. TasteBuddy makes that easy: start with your friends, then their friends. And an anonymous stranger who picked your favourite place as one of their 50 best in the world beats 4.4 stars any day. After all, the top of the music, movie or book charts doesn\u2019t match your favourites either.</p>
     <p><b>Enjoy!</b></p></div>`;
   }
 };
