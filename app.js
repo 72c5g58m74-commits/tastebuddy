@@ -450,7 +450,7 @@ function listFull() {
 }
 // ---------- actions ----------
 const inviteUrl = () => location.origin + location.pathname + '?invite=' + encodeURIComponent(me?.invite || '');
-const inviteText = () => `${firstName(me?.name)} has invited you to tastebuddy, to liberate you from useless 4.X star reviews by random people. ${inviteUrl()}`;
+const inviteText = () => `${firstName(me?.name)} has invited you to tastebuddy, to liberate you and your friends from useless 4.x star reviews by random people. ${inviteUrl()}`;
 document.addEventListener('click', async e => {
   if (swallow && e.target.closest('.swr .row')) { e.preventDefault(); return }
   if (e.target.id === 'sheet') { closeSheet(); return }
