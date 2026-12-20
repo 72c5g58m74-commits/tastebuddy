@@ -250,12 +250,11 @@ const V = {
     </div>`;
   },
   info() {
-    const pts = ['Treat it as <em>your</em> list of places you\u2019ve eaten you don\u2019t want to forget', 'No rankings or stars or thumbs or leaderboards or messages or notifications', 'No access to your contacts, the bare minimum of information stored to make the app work', 'No plans to make money, or subscriptions. Just help you get away from the masses and enjoy some good food', 'All you get is 50 places. Keeps you honest', 'Nobody can find you, or search you or view your list unless you have invited them to be part of your buddy list'];
+    const pts = ['Your list of the places you\u2019d send a friend to. 50 at most, so only the best.', 'No stars, rankings, leaderboards, messages or notifications.', 'No access to your contacts, and only the bare minimum of data stored.', 'Only buddies you\u2019ve invited can see your name and your list.', 'No ads, no subscriptions, no plans to make money.'];
     return `<div class="pad info"><h2 style="margin:0 0 12px;font-size:26px">The basics of TasteBuddy</h2>
     <ol style="padding-left:22px;margin:0 0 18px;display:grid;gap:8px">${pts.map(p => `<li>${p}</li>`).join('')}</ol>
-    <p>Do the current top three of the music charts match your favorite three songs? What about the movies? Or books? Do you enjoy showing up at a place in a city you\u2019re visiting only to find lots of random people who read the same review or saw the same list?</p>
-    <p>What you like and enjoy is not about what most people like, it\u2019s all about <em>context</em>. When you go to a city a friend of yours lived in, do you ask the friend where to eat or do you start searching and then try to tell the difference between 4.3, 4.6 and 4.8 stars while counting the number of reviews?</p>
-    <p>All you want is a recommendation you trust, one that is likely to match your taste. Where better to start than your friends, or maybe their friends? And if that doesn\u2019t work, what about someone you don\u2019t know, but happens to have chosen one of your places as one of their top 50 in the world? Surely, that\u2019s much better than 4.4 stars.</p>
+    <p>Why let 4.6 stars from strangers choose your dinner?</p>
+    <p>Taste is about context. When you visit a city a friend once lived in, you ask them where to eat. TasteBuddy makes that easy: start with your friends, then their friends. And an anonymous stranger who picked your favourite place as one of their 50 best in the world beats 4.4 stars any day. After all, the top of the music, movie or book charts doesn\u2019t match your favourites either.</p>
     <p><b>Enjoy!</b></p></div>`;
   }
 };
