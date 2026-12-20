@@ -250,10 +250,13 @@ const V = {
     </div>`;
   },
   info() {
-    return `<div class="pad info"><h2 style="margin:0 0 10px;font-size:26px">How TasteBuddy works</h2>
-    <p>Reviews from strangers are noisy. TasteBuddy shows you where your friends, people whose taste you know, actually like to eat.</p>
-    <p><b>Add your places</b> in My list, with a line on why you love them. <b>Invite buddies</b> from the Buddies tab. <b>Search a city</b> to see where your buddies would send you.</p>
-    <p>This is a trial version. Your list is shared only with your buddies. Place search uses OpenStreetMap.</p></div>`;
+    const pts = ['Treat it as <em>your</em> list of places you\u2019ve eaten you don\u2019t want to forget', 'No rankings or stars or thumbs or leaderboards or messages or notifications', 'No access to your contacts, the bare minimum of information stored to make the app work', 'No plans to make money, or subscriptions. Just help you get away from the masses and enjoy some good food', 'All you get is 50 places. Keeps you honest', 'Nobody can find you, or search you or view your list unless you have invited them to be part of your buddy list'];
+    return `<div class="pad info"><h2 style="margin:0 0 12px;font-size:26px">The basics of TasteBuddy</h2>
+    <ol style="padding-left:22px;margin:0 0 18px;display:grid;gap:8px">${pts.map(p => `<li>${p}</li>`).join('')}</ol>
+    <p>Do the current top three of the music charts match your favorite three songs? What about the movies? Or books? Do you enjoy showing up at a place in a city you\u2019re visiting only to find lots of random people who read the same review or saw the same list?</p>
+    <p>What you like and enjoy is not about what most people like, it\u2019s all about <em>context</em>. When you go to a city a friend of you lived in, do you ask the friend where to eat or do you start searching and then try to tell the difference between 4.3, 4.6 and 4.8 stars while counting the number of reviews?</p>
+    <p>All you want is a recommendation you trust, one that is likely to match your taste. Where better to start than your friends, or maybe their friends? And if that doesn\u2019t work, what about someone you don\u2019t know, but happens to have chosen one of your places as one of their top 50 in the world? Surely, that\u2019s much better than 4.4 stars.</p>
+    <p><b>Enjoy!</b></p></div>`;
   }
 };
 
