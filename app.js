@@ -215,9 +215,9 @@ const V = {
     <p class="small" style="color:var(--mute);text-align:center;padding:10px">Swipe a place left to delete it</p>`;
   },
   mycity({ city }) {
-    const ps = [...mine.values()].filter(p => p.city === city).sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+    const ps = [...mine.entries()].filter(([, p]) => p.city === city).sort((a, b) => norm(a[1].name).localeCompare(norm(b[1].name), undefined, { numeric: true }));
     return `<div class="city"><h2>${esc(city.toLowerCase())}</h2><div>${ps.length} place${ps.length === 1 ? '' : 's'} in my list</div></div>
-    <div class="list">${ps.map(p => `<button class="row" data-a="place" data-k="${esc(keyOf(p))}"><span class="t"><b>${esc(p.name)}</b><p>${esc(p.note)}</p></span><span class="chev">\u203A</span></button>`).join('') || '<div class="empty">No places left here.</div>'}</div>`;
+    <div class="list">${ps.map(([id, p]) => `<div class="swr"><button class="bin" data-a="del" data-k="${esc(id)}" aria-label="Delete ${esc(p.name)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></button><button class="row" data-a="place" data-k="${esc(keyOf(p))}"><span class="t"><b>${esc(p.name)}</b><p>${esc(p.note)}</p></span><span class="chev">\u203A</span></button></div>`).join('') || '<div class="empty">No places left here.</div>'}</div><p class="small" style="color:var(--mute);text-align:center;padding:10px">Swipe a place left to delete it</p>`;
   },
   add() {
     return `<div class="addv"><div class="sec" style="font-size:20px;color:var(--ink)">Add a place</div>
@@ -336,7 +336,7 @@ function bindView(cur) {
     catch (err) { $('e-err').textContent = 'Could not save: ' + err.message }
   });
   if (cur.v === 'add') bindAdd();
-  if (cur.v === 'list' && $('idx')) bindList();
+  if ((cur.v === 'list' && $('idx')) || cur.v === 'mycity') bindList();
   if (cur.v === 'settings') {
     let home = me?.home; cityField('s-home', 's-res', c => home = c, () => home = null);
     $('sf2').addEventListener('submit', async e => { e.preventDefault(); const name = $('s-name').value.trim(); if (!name) return;
@@ -432,7 +432,7 @@ function bindList() {
       drag = null };
     r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
   }
-  const idx = $('idx'); $('phone').appendChild(idx); idx.style.top = (body.offsetTop + 64) + 'px'; idx.style.bottom = ($('tabs').offsetHeight + 8) + 'px';
+  const idx = $('idx'); if (!idx) return; $('phone').appendChild(idx); idx.style.top = (body.offsetTop + 64) + 'px'; idx.style.bottom = ($('tabs').offsetHeight + 8) + 'px';
   const jump = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const l = el?.dataset?.l; if (!l) return;
     const letters = [...idx.children].map(x => x.dataset.l); let i = letters.indexOf(l), h;
     while (i < letters.length && !(h = $('lh-' + (letters[i] === '#' ? 'num' : letters[i])))) i++;
@@ -450,7 +450,7 @@ function listFull() {
 }
 // ---------- actions ----------
 const inviteUrl = () => location.origin + location.pathname + '?invite=' + encodeURIComponent(me?.invite || '');
-const inviteText = () => `${firstName(me?.name)} invited you to TasteBuddy, where friends share their favourite places to eat: ${inviteUrl()}`;
+const inviteText = () => `${firstName(me?.name)} has invited you to tastebuddy, to liberate you from useless 4.X star reviews by random people. ${inviteUrl()}`;
 document.addEventListener('click', async e => {
   if (swallow && e.target.closest('.swr .row')) { e.preventDefault(); return }
   if (e.target.id === 'sheet') { closeSheet(); return }
